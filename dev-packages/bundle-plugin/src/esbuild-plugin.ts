@@ -305,19 +305,34 @@ class PluginImpl implements Plugin {
         this.bindings[dependency] = nodePath;
     }
 
+    /**
+     * Returns the path of the native binary of the optional `@vscode/windows-ca-certs` dependency,
+     * or `undefined` (with a warning) if the module is not installed or its binary was not built.
+     */
+    protected findWindowsCaCertsBinary(): string | undefined {
+        const modulePath = resolvePackagePath('@vscode/windows-ca-certs', process.cwd());
+        const binary = modulePath ? join(path.resolve(modulePath, '..'), 'build', 'Release', 'crypt32.node') : undefined;
+        if (binary && fs.existsSync(binary)) {
+            return binary;
+        }
+        console.warn('The optional native module \'@vscode/windows-ca-certs\' is not available. '
+            + 'Windows system CA certificates will not be used for proxy connections. '
+            + 'Install the Visual Studio C++ Build Tools and run \'npm rebuild @vscode/windows-ca-certs\' to enable them.');
+        return undefined;
+    }
+
     setup(build: PluginBuild): void {
         const outdir = build.initialOptions.outdir;
         if (!outdir) {
             throw new Error('The `outdir` option is required.');
         }
         build.onResolve({ filter: /^@vscode\/windows-ca-certs$/ }, () => {
-            const windows = process.platform === 'win32';
+            const binary = process.platform === 'win32' ? this.findWindowsCaCertsBinary() : undefined;
             return {
-                path: windows
-                    ? join(resolveModulePath('@vscode/windows-ca-certs'), 'build', 'Release', 'crypt32.node')
-                    : '',
-                // Simply mark the dependency as external on non-Windows platforms
-                external: !windows
+                path: binary ?? '',
+                // Mark the dependency as external on non-Windows platforms or if the optional native module was not built.
+                // `@vscode/proxy-agent` handles the failing import at runtime and falls back to the default certificates.
+                external: !binary
             };
         });
         build.onResolve({ filter: /\.\/build\/Release\/keymapping$/ }, () => ({
