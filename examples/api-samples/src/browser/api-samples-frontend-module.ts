@@ -19,6 +19,7 @@ import { bindDynamicLabelProvider } from './label/sample-dynamic-label-provider-
 import { bindSampleFilteredCommandContribution } from './contribution-filter/sample-filtered-command-contribution.js';
 import { bindSampleUnclosableView } from './view/sample-unclosable-view-contribution.js';
 import { bindSampleExtractableView } from './view/sample-extractable-view-contribution.js';
+import { bindSampleSidebarView } from './view/sample-sidebar-view-contribution.js';
 import { bindSampleOutputChannelWithSeverity } from './output/sample-output-channel-with-severity.js';
 import { bindSampleMenu } from './menu/sample-menu-contribution.js';
 import { bindSampleFileWatching } from './file-watching/sample-file-watching-contribution.js';
@@ -65,6 +66,7 @@ export default new ContainerModule((
     bindDynamicLabelProvider(bind);
     bindSampleUnclosableView(bind);
     bindSampleExtractableView(bind);
+    bindSampleSidebarView(bind);
     bindSampleOutputChannelWithSeverity(bind);
     bindSampleMenu(bind);
     bindSampleFileWatching(bind);
